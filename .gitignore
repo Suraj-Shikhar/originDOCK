@@ -1,0 +1,9 @@
+media/
+downloads/
+PHONE/
+files/vibrator-a50/gen/
+files/vibrator-a50/binder-headers/
+files/vibrator-a50/device-libs/
+app/build/
+app/debug.keystore
+dock/audio/audio.exe

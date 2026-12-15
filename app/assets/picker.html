@@ -1,0 +1,9 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<h1>Choose mode</h1>
+<div class="grid">
+  <button class="tile" id="phone" onclick="Dock.setMode('phone')"><span>📱</span>Phone</button>
+  <button class="tile" onclick="Dock.setMode('dock')"><span>💻</span>PC Dock</button>
+  <button class="tile" onclick="Dock.setMode('bike')"><span>🏍️</span>Bike</button>
+  <button class="tile" onclick="Dock.setMode('camera')"><span>📷</span>Camera</button>
+</div>
+<script>if (!Dock.isHomeScreen()) document.getElementById('phone').remove()</script>

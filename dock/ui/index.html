@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>A50 Dock</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="bg"></div>
+
+<!-- Home: page 1 = bento dashboard, swipe left for page 2 = feature tiles -->
+<main id="home" class="view on">
+  <div class="pages" id="pages">
+    <section class="page bento">
+      <div class="c lime clock">
+        <div class="row"><small id="mindate"></small><small id="netline"></small></div>
+        <b id="mintime"></b>
+        <div class="stats">
+          <div><small>CPU</small><b id="cpuv">–</b><i><u id="cpu"></u></i></div>
+          <div><small id="gpul">GPU</small><b id="gpuv">–</b><i><u id="gpu"></u></i></div>
+          <div><small>RAM</small><b id="ramv">–</b><i><u id="ram"></u></i></div>
+          <div><small>Disk</small><b id="diskv">–</b><i><u id="disk"></u></i></div>
+        </div>
+      </div>
+      <button class="c slot" id="pcmute" style="grid-area:s1"><span class="ms">volume_up</span><small>Sound</small></button>
+      <button class="c slot app" data-slot="0" style="grid-area:s2"></button>
+      <button class="c slot app" data-slot="1" style="grid-area:s3"></button>
+      <button class="c slot app" data-slot="2" style="grid-area:s4"></button>
+      <button class="c tg" data-radio="WiFi" style="grid-area:wifi"><span class="ms">wifi</span><small id="ssid">Wi-Fi</small></button>
+      <button class="c tg" data-radio="Bluetooth" style="grid-area:bt"><span class="ms">bluetooth</span><small id="btlabel">Bluetooth</small></button>
+      <div class="c bat" id="batts" style="grid-area:bat"></div>
+      <div class="c vol" style="grid-area:vol">
+        <label class="sl"><span class="ms">light_mode</span><input type="range" id="pcbright" min="0" max="100"></label>
+        <label class="sl"><span class="ms">volume_up</span><input type="range" id="pcvol" min="0" max="100"><button class="icon" id="devbtn"><span class="ms">headphones</span></button></label>
+        <div class="icons">
+          <button class="icon" id="airplane"><span class="ms">flight</span></button>
+          <button class="icon" id="pcmic"><span class="ms">mic</span></button>
+          <button class="icon" data-pc="lock"><span class="ms">lock</span></button>
+          <button class="icon" id="phonespk" title="Phone speaker"><span class="ms">speaker_phone</span></button>
+          <small id="outname"></small>
+        </div>
+      </div>
+      <div class="c mus" style="grid-area:mus">
+        <div class="art"><span class="ms">music_note</span></div>
+        <div class="np"><b id="nptitle">Nothing playing</b><small id="npartist"></small></div>
+        <button class="icon" data-key="prev"><span class="ms">skip_previous</span></button>
+        <button class="icon big" data-key="playpause"><span class="ms" id="pp">play_circle</span></button>
+        <button class="icon" data-key="next"><span class="ms">skip_next</span></button>
+      </div>
+    </section>
+    <section class="page tiles" id="tiles"></section>
+  </div>
+  <div class="dots"><i class="on"></i><i></i></div>
+</main>
+
+<main id="clock" class="view"><button class="back"><span class="ms">chevron_left</span></button>
+  <div class="bigclock"><div id="bigtime"></div><div id="bigdate"></div></div></main>
+
+<main id="notifications" class="view"><button class="back"><span class="ms">chevron_left</span></button>
+  <header><h2>Notifications</h2><button class="pill" id="clearnotes">Clear</button></header>
+  <div id="notelist"></div></main>
+
+<main id="music" class="view"><button class="back"><span class="ms">chevron_left</span></button>
+  <div class="mbig"><div class="art xl"><span class="ms">music_note</span></div>
+    <div><b id="nptitle2">Nothing playing</b><small id="npartist2"></small><small id="npapp"></small></div></div>
+  <div class="mrow">
+    <button data-key="prev"><span class="ms">skip_previous</span></button>
+    <button data-key="playpause" class="hero"><span class="ms" id="pp2">play_circle</span></button>
+    <button data-key="next"><span class="ms">skip_next</span></button>
+    <button data-key="voldown"><span class="ms">volume_up</span>−</button>
+    <button data-key="volup"><span class="ms">volume_up</span>+</button>
+  </div>
+</main>
+
+<main id="obs" class="view"><button class="back"><span class="ms">chevron_left</span></button>
+  <div class="obsgrid">
+    <div class="obsmain">
+      <button id="rec"><span class="ms">videocam</span><b id="rectext">REC</b></button>
+      <button id="replaysave"><span class="ms">swap_horiz</span>Save replay</button>
+      <button id="mic"><span class="ms">mic</span>Mic</button>
+      <button id="replayon"><span class="ms">schedule</span>Replay buffer</button>
+    </div>
+    <div class="scenes" id="scenes"></div>
+  </div>
+  <p class="meta" id="obsstatus"></p></main>
+
+<main id="settings" class="view"><button class="back"><span class="ms">chevron_left</span></button>
+  <header><h2>Settings</h2></header>
+  <div class="setcols">
+    <div><h3>Tiles</h3><div class="chips" id="tilepick"></div>
+      <h3 class="gap">Phone</h3><div class="chips" id="phonepick"></div>
+      <h3 class="gap">Notifications</h3><div class="chips"><button id="vibtoggle"></button></div></div>
+    <div><h3>Background</h3><div class="chips">
+      <button id="bgchoose"><span class="ms">image</span> Choose from phone</button><button id="bgclear">Default</button></div>
+      <p class="meta" id="bginfo"></p>
+      <h3 class="gap">Screen</h3><div class="chips"><button id="rotate"></button><button id="tomode"><span class="ms">swap_horiz</span> Change mode</button></div></div>
+  </div></main>
+
+<!-- Sound devices sheet -->
+<div class="sheet" id="sheet"><div class="sheetbox">
+  <header><h2>Sound</h2><button class="pill" data-close>Done</button></header>
+  <div class="sheetcols"><div><h3>Output</h3><div id="outs"></div></div><div><h3>Input</h3><div id="ins"></div></div></div>
+</div></div>
+
+<!-- App picker sheet -->
+<div class="sheet" id="appsheet"><div class="sheetbox">
+  <header><h2>Choose an app</h2><input id="appfilter" placeholder="Search…" autocomplete="off"><button class="pill" id="appclear">Empty slot</button><button class="pill" data-close>Done</button></header>
+  <div id="applist"></div>
+</div></div>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body></html>

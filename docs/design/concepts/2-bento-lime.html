@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="_base.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+body{font-family:'Space Grotesk',sans-serif;background:#0d0d0d;color:#f2f2f2;padding:12px;display:grid;gap:10px;
+ grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;grid-template-rows:1.2fr 1fr 1fr;grid-template-areas:"clock clock cpu gpu wifi" "clock clock ram disk bt" "bat vol vol mus mus"}
+.c{background:#1a1a1a;border-radius:22px;padding:14px;position:relative;overflow:hidden}
+.lime{background:#c6f432;color:#0d0d0d}
+.clock{grid-area:clock;display:flex;flex-direction:column;justify-content:space-between}
+.clock b{font-size:96px;font-weight:700;letter-spacing:-5px;line-height:.9}.clock small{font-size:14px;opacity:.6}
+.k small{font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.1em}.k b{font-size:34px;font-weight:700;display:block;margin-top:6px}
+.k .ms{position:absolute;right:12px;top:12px;font-size:20px;opacity:.5}
+.tg{display:flex;flex-direction:column;justify-content:space-between}.tg .ms{font-size:26px}.tg span{font-size:12px;font-weight:500}
+.bat{grid-area:bat;display:flex;flex-direction:column;gap:6px;justify-content:center}.bat div{display:flex;align-items:center;gap:8px;font-size:15px}.bat .ms{font-size:18px;color:#c6f432}
+.vol{grid-area:vol;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.row{display:flex;align-items:center;gap:10px}.row .ms{font-size:20px;opacity:.7}.tr{flex:1;height:10px;background:#2a2a2a;border-radius:5px}.tr i{display:block;height:100%;background:#c6f432;border-radius:5px}
+.mus{grid-area:mus;display:flex;align-items:center;gap:12px}.mus .art{flex:none;width:58px;height:58px;border-radius:14px;background:conic-gradient(from 90deg,#c6f432,#2e7d32,#c6f432)}
+.mus b{font-size:15px}.mus small{display:block;opacity:.6;font-size:12px}.mus .ms{font-size:30px}
+.tag{position:fixed;right:14px;bottom:2px;font-size:10px;opacity:.35}
+</style>
+<div class="c clock lime"><small>TUE · 15 DEC</small><b>05:16</b><small style="opacity:.75">Airtel_niti-2083 · 4 notifications</small></div>
+<div class="c k" style="grid-area:cpu"><span class="ms">memory</span><small>CPU</small><b>34%</b></div>
+<div class="c k" style="grid-area:gpu"><span class="ms">developer_board</span><small>GPU 83°</small><b>58%</b></div>
+<div class="c k" style="grid-area:ram"><span class="ms">storage</span><small>RAM</small><b>13.5G</b></div>
+<div class="c k" style="grid-area:disk"><span class="ms">hard_drive</span><small>Disk</small><b>95%</b></div>
+<div class="c tg lime" style="grid-area:wifi"><span class="ms">wifi</span><span>Wi-Fi on</span></div>
+<div class="c tg lime" style="grid-area:bt"><span class="ms">bluetooth</span><span>Bluetooth</span></div>
+<div class="c bat"><div><span class="ms">laptop_chromebook</span>98% ⚡</div><div><span class="ms">smartphone</span>87% ⚡</div><div><span class="ms">mouse</span>EvoFox 45%</div></div>
+<div class="c vol"><div class="row"><span class="ms">light_mode</span><div class="tr"><i style="width:100%"></i></div></div><div class="row"><span class="ms">volume_up</span><div class="tr"><i style="width:50%"></i></div><span class="ms">headphones</span></div><div class="row" style="gap:6px"><span class="ms" style="font-size:18px">flight</span><span class="ms" style="font-size:18px">mic</span><span class="ms" style="font-size:18px">lock</span><small style="opacity:.5;font-size:11px;margin-left:auto">USB PnP Speakers</small></div></div>
+<div class="c mus"><div class="art"></div><div style="flex:1"><b>Lo-fi beats</b><small>Chillhop</small></div><span class="ms">skip_previous</span><span class="ms">play_circle</span><span class="ms">skip_next</span></div>
+<div class="tag">2 · Bento Lime</div>

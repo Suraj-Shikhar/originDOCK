@@ -1,0 +1,13 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<h1>📷 Camera Assist</h1>
+<div class="grid" style="grid-template-columns:1fr">
+  <button class="tile" onclick="Dock.startMonitor()"><span>🖥️</span>Show the camera here<br><small>this phone is the monitor</small></button>
+  <button class="tile" onclick="Dock.startSender()"><span>📤</span>Send my screen<br><small>this is the phone that records</small></button>
+</div>
+<p id="st"></p>
+<button class="small" id="stop" onclick="Dock.stopSender()" style="display:none">■ Stop sending</button>
+<button class="small" onclick="Dock.chooseMode()">⟲ Change mode</button>
+<script>
+setInterval(() => { const s = Dock.senderStatus(); document.getElementById('st').textContent = s === 'idle' ? 'Both phones must be on the same Wi-Fi (or one phone\'s hotspot).' : s;
+  document.getElementById('stop').style.display = s === 'idle' ? 'none' : ''; }, 1000)
+</script>

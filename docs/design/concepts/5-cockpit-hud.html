@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="_base.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;700&family=Rajdhani:wght@500;700&display=block" rel="stylesheet">
+<style>
+body{font-family:'JetBrains Mono',monospace;background:radial-gradient(80% 120% at 50% 0,#0b1d2a,#05080c);color:#cfe9f5;padding:14px 18px;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.c{color:#3fd0ff}.w{color:#ffb547}
+.gauges{display:grid;grid-template-columns:1fr 1fr}
+.g{position:relative;text-align:center}.g svg{width:160px;height:118px}
+.g b{position:absolute;left:0;right:0;top:46px;font-family:Rajdhani;font-size:36px;font-weight:700}.g small{position:absolute;left:0;right:0;top:88px;font-size:10px;letter-spacing:.2em;opacity:.6}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #12384c;padding-bottom:6px;margin-bottom:4px}
+.top b{font-family:Rajdhani;font-size:44px;font-weight:700;letter-spacing:2px}.top span{font-size:10px;opacity:.6}
+.bats{display:flex;justify-content:space-between;font-size:12px;margin-top:12px}.bats .ms{font-size:15px;vertical-align:-3px}
+.p{border:1px solid #12384c;padding:12px;background:rgba(10,30,45,.5);display:flex;flex-direction:column;gap:10px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.h{font-size:10px;letter-spacing:.25em;opacity:.5}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.t{border:1px solid #1d4a61;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:10px;letter-spacing:.1em}.t .ms{font-size:18px}
+.t.on{border-color:#3fd0ff;background:rgba(63,208,255,.12);color:#3fd0ff;box-shadow:0 0 12px rgba(63,208,255,.25) inset}
+.bar{display:flex;align-items:center;gap:8px;font-size:10px}.seg{flex:1;display:flex;gap:2px}.seg i{flex:1;height:10px;background:#0f2a3a}.seg i.f{background:#3fd0ff;box-shadow:0 0 6px #3fd0ff}
+.tag{position:fixed;right:14px;bottom:2px;font-size:10px;opacity:.35}
+</style>
+<div>
+  <div class="top"><b>05:16:42</b><span>TUE 15 DEC · USB LINK ● AIRTEL_NITI-2083</span></div>
+  <div class="gauges">
+    <div class="g"><svg viewBox="0 0 120 90"><path d="M15 80 A50 50 0 1 1 105 80" fill="none" stroke="#0f2a3a" stroke-width="8"/><path d="M15 80 A50 50 0 1 1 105 80" fill="none" stroke="#3fd0ff" stroke-width="8" stroke-dasharray="66 200"/></svg><b class="c">34%</b><small>CPU</small></div>
+    <div class="g"><svg viewBox="0 0 120 90"><path d="M15 80 A50 50 0 1 1 105 80" fill="none" stroke="#0f2a3a" stroke-width="8"/><path d="M15 80 A50 50 0 1 1 105 80" fill="none" stroke="#ffb547" stroke-width="8" stroke-dasharray="113 200"/></svg><b class="w">58%</b><small>GPU · 83°C</small></div>
+  </div>
+  <div class="bar"><span>RAM</span><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div><span>13.5/16G</span></div>
+  <div class="bar" style="margin-top:6px"><span>DSK</span><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><span>95%</span></div>
+  <div class="bats"><span><span class="ms">laptop_chromebook</span> 098%</span><span><span class="ms">smartphone</span> 087%</span><span><span class="ms">mouse</span> 045% EVOFOX</span></div>
+</div>
+<div class="p">
+  <div class="h">// SYSTEM CONTROL</div>
+  <div class="tg"><div class="t on"><span class="ms">wifi</span>WI-FI</div><div class="t on"><span class="ms">bluetooth</span>BT</div><div class="t"><span class="ms o">flight</span>AIR</div><div class="t"><span class="ms o">volume_off</span>MUTE</div><div class="t"><span class="ms o">mic</span>MIC</div><div class="t"><span class="ms o">lock</span>LOCK</div></div>
+  <div class="bar"><span class="ms" style="font-size:16px">light_mode</span><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></div>
+  <div class="bar"><span class="ms" style="font-size:16px">volume_up</span><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div><span>USB SPK</span></div>
+  <div class="h" style="opacity:.8">♪ LO-FI BEATS — CHILLHOP <span style="float:right">⏮ ⏸ ⏭</span></div>
+</div>
+<div class="tag">5 · Cockpit HUD</div>

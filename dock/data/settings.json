@@ -1,0 +1,11 @@
+{
+ "tiles": [
+  "notifications",
+  "music",
+  "obs",
+  "clock"
+ ],
+ "background": "",
+ "mic": "Mic/Aux",
+ "rotation": "landscape"
+}
