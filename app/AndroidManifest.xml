@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.a50dock" android:versionCode="10" android:versionName="0.10">
+    package="dev.origindock" android:versionCode="10" android:versionName="0.10">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Android 11+ hides other apps unless declared: needed to find the normal launcher for "Phone" mode -->
     <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent></queries>
-    <application android:label="A50 Dock" android:usesCleartextTraffic="true"
+    <application android:label="originDOCK" android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <activity android:name=".MainActivity" android:exported="true"
             android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden">

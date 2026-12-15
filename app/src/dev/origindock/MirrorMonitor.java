@@ -1,4 +1,4 @@
-package dev.a50dock;
+package dev.origindock;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -45,7 +45,7 @@ class MirrorMonitor {
 
     void start() {
         running = true;
-        say("Waiting for your main phone…\nOn it: open A50 Dock → Camera → Send my screen (same Wi-Fi)");
+        say("Waiting for your main phone…\nOn it: open originDOCK → Camera → Send my screen (same Wi-Fi)");
         video.getHolder().addCallback(new SurfaceHolder.Callback() {
             public void surfaceCreated(SurfaceHolder h) { new Thread(MirrorMonitor.this::serve, "monitor").start(); }
             public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) { }
@@ -57,7 +57,7 @@ class MirrorMonitor {
         try {
             server = new ServerSocket(0);
             NsdServiceInfo info = new NsdServiceInfo();
-            info.setServiceName("A50 Dock monitor");
+            info.setServiceName("originDOCK monitor");
             info.setServiceType(MirrorService.NSD_TYPE);
             info.setPort(server.getLocalPort());
             nsdReg = new NsdManager.RegistrationListener() {

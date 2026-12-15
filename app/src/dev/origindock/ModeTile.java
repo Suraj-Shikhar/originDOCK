@@ -1,4 +1,4 @@
-package dev.a50dock;
+package dev.origindock;
 
 import android.app.PendingIntent;
 import android.content.Intent;

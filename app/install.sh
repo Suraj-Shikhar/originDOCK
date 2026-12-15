@@ -4,6 +4,6 @@
 set -e
 cd "$(dirname "$0")"
 ADB=${ADB:-adb}
-"$ADB" install -r build/a50dock.apk
-MSYS_NO_PATHCONV=1 "$ADB" shell cmd package set-home-activity dev.a50dock/.MainActivity
+"$ADB" install -r build/origindock.apk
+MSYS_NO_PATHCONV=1 "$ADB" shell cmd package set-home-activity dev.origindock/.MainActivity
 MSYS_NO_PATHCONV=1 "$ADB" shell cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME | grep -m1 packageName

@@ -1,4 +1,4 @@
-"""A50 Dock PC helper: serves the dock UI to the phone and relays PC stats/controls, media keys, OBS and notifications.
+"""originDOCK PC helper: serves the dock UI to the phone and relays PC stats/controls, media keys, OBS and notifications.
 Settings and the background live on the phone, not here.
 
 Run:  python dock/server.py      (stdlib only; phone reaches it over USB via `adb reverse`)
@@ -271,7 +271,7 @@ if __name__ == "__main__":
     speaker.daemon_threads = True
     for target in (keep_reverse, collect_stats, slow_stats, speaker.serve_forever):
         threading.Thread(target=target, daemon=True).start()
-    print(f"A50 Dock helper on http://127.0.0.1:{PORT}  Ctrl+C to stop")
+    print(f"originDOCK helper on http://127.0.0.1:{PORT}  Ctrl+C to stop")
     # shortcut: localhost only (USB via adb reverse); binding to the LAN would expose OBS control - add auth before Wi-Fi mode
     ThreadingHTTPServer.allow_reuse_address = False  # on Windows reuse lets a second copy share the port silently
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

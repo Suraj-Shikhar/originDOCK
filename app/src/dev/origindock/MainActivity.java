@@ -1,4 +1,4 @@
-package dev.a50dock;
+package dev.origindock;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
             try { // plain MAIN intent: Android restricts apps from starting another activity *as* HOME
                 startActivity(new Intent(Intent.ACTION_MAIN).setClassName(pkg, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return;
-            } catch (RuntimeException e) { android.util.Log.w("A50Dock", "launcher " + pkg + " not startable", e); }
+            } catch (RuntimeException e) { android.util.Log.w("originDOCK", "launcher " + pkg + " not startable", e); }
         }
         prefs.edit().remove("mode").apply(); // no usable launcher: never crash-loop, show the picker instead
         web.loadUrl("file:///android_asset/picker.html");

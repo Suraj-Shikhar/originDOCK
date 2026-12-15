@@ -29,5 +29,5 @@ Landscape-first, minimal dark UI. The phone shows it full screen in PC Dock mode
 - **Fonts** (Space Grotesk + a 17 KB Material Symbols subset) are served from `ui/fonts/`, so it works offline.
 - App buttons can only launch apps listed by Windows' `Get-StartApps`. The phone can't send arbitrary commands.
 
-Wi-Fi/Bluetooth toggles need root for the app: KernelSU → Superuser → **A50 Dock** → Superuser on.
+Wi-Fi/Bluetooth toggles need root for the app: KernelSU → Superuser → **originDOCK** → Superuser on.
 Limits: USB only (localhost); the OBS mic button toggles the input named `Mic/Aux`.

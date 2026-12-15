@@ -1,4 +1,4 @@
-package dev.a50dock;
+package dev.origindock;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -28,7 +28,7 @@ import java.nio.ByteBuffer;
  * Wire format: int width, int height, then repeated [int length, int flags, bytes].
  */
 public class MirrorService extends Service {
-    static final String NSD_TYPE = "_a50dock._tcp.";
+    static final String NSD_TYPE = "_origindock._tcp.";
     static volatile String status = "idle";
     MediaProjection projection;
     volatile boolean running;
@@ -38,7 +38,7 @@ public class MirrorService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("mirror", "Camera Assist", NotificationManager.IMPORTANCE_LOW));
-        Notification n = new Notification.Builder(this, "mirror").setContentTitle("Sending screen to A50 Dock")
+        Notification n = new Notification.Builder(this, "mirror").setContentTitle("Sending screen to originDOCK")
                 .setSmallIcon(android.R.drawable.ic_menu_camera).build();
         startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
         Intent data = intent.getParcelableExtra("data", Intent.class);
@@ -52,13 +52,13 @@ public class MirrorService extends Service {
     }
 
     void discoverAndStream() {
-        status = "Looking for the A50 on Wi-Fi…";
+        status = "Looking for the dock on Wi-Fi…";
         NsdManager nsd = getSystemService(NsdManager.class);
         NsdManager.DiscoveryListener listener = new NsdManager.DiscoveryListener() {
             public void onServiceFound(NsdServiceInfo s) {
                 nsd.resolveService(s, new NsdManager.ResolveListener() {
                     public void onServiceResolved(NsdServiceInfo r) { stream(r.getHost().getHostAddress(), r.getPort()); }
-                    public void onResolveFailed(NsdServiceInfo r, int e) { status = "Found the A50 but couldn't connect (" + e + ")"; }
+                    public void onResolveFailed(NsdServiceInfo r, int e) { status = "Found the dock but couldn't connect (" + e + ")"; }
                 });
             }
             public void onDiscoveryStarted(String t) { }
@@ -88,7 +88,7 @@ public class MirrorService extends Service {
             f.setInteger(MediaFormat.KEY_LATENCY, 0);
             enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
             enc.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
-            vd = projection.createVirtualDisplay("a50dock-mirror", w, h, dm.densityDpi,
+            vd = projection.createVirtualDisplay("origindock-mirror", w, h, dm.densityDpi,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, enc.createInputSurface(), null, null);
             enc.start();
             out.writeInt(w); out.writeInt(h);

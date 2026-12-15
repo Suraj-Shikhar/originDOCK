@@ -1,4 +1,4 @@
-// A50 Dock UI (Bento Lime). `Dock` is the Android bridge (absent when opened in a desktop browser for testing).
+// originDOCK UI (Bento Lime). `Dock` is the Android bridge (absent when opened in a desktop browser for testing).
 const $ = id => document.getElementById(id);
 const D = window.Dock || {setSpeaker() {}, speakerOn: () => false, phoneInfo: () => '{}', setWifi() {}, setBluetooth() {}, setOrientation() {}, vibrate() {},
   chooseMode() {}, getSettings: () => localStorage.dock || '{}', saveSettings: j => localStorage.dock = j,

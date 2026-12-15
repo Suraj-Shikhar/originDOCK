@@ -1,6 +1,6 @@
-# Phone → Laptop/PC Dock
+# originDOCK
 
-Turning an old **Samsung Galaxy A50** (stock firmware) into a dock/companion device for a laptop/PC.
+Turn an old Android phone into a dock/companion device for your laptop/PC. (Built and tested on a Samsung Galaxy A50, stock firmware.)
 
 Status: **Session 1 — project setup.** Features not decided yet.
 

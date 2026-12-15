@@ -1,4 +1,4 @@
-"""Claude Code hook -> A50 Dock notification.  Usage in a hook: python E:/DOCK/dock/notify.py "Task done"
+"""Claude Code hook -> originDOCK notification.  Usage in a hook: python E:/DOCK/dock/notify.py "Task done"
 Reads the hook's JSON from stdin (if any) to name the project, then POSTs to the dock helper. Never fails the hook."""
 import json, os, sys, urllib.request
 
