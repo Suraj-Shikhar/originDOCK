@@ -1,6 +1,24 @@
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
-<h1>💻 Waiting for PC…</h1>
-<p>Plug into the laptop and start the dock helper:<br><code>python dock/server.py</code></p>
-<p id="t"></p>
-<button class="small" onclick="Dock.chooseMode()">⟲ Change mode</button>
-<script>let n=5;setInterval(()=>{if(--n<=0){Dock.retry()}document.getElementById('t').textContent='Retrying in '+n+'s'},1000)</script>
+<style>
+body{align-items:center;justify-content:center;text-align:center;gap:14px}
+.big{font-size:60px;color:var(--lime)}
+.spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+ol{color:var(--dim);font-size:16px;line-height:1.7;text-align:left}
+.row{display:flex;gap:10px}
+</style>
+<span class="ms big" id="ic">computer</span>
+<h1 id="title">Can't find your PC</h1>
+<ol id="steps"><li>Open <b>originDOCK Helper</b> on the PC (tick "Start with Windows" so it's always there).</li>
+  <li>Put this phone on the <b>same Wi-Fi</b> as the PC, or plug in the USB cable.</li>
+  <li>If Windows asked about the network, choose <b>Allow</b>.</li></ol>
+<p class="meta" id="retry"><span class="ms spin">refresh</span> Looking again in <b id="t">10</b> s</p>
+<div class="row"><button class="pill lime" onclick="Dock.retry()"><span class="ms">refresh</span>Try now</button>
+  <button class="pill" onclick="Dock.chooseMode()"><span class="ms">swap_horiz</span>Change mode</button>
+  <button class="pill" onclick="Dock.showIntro()"><span class="ms">smartphone</span>Setup help</button></div>
+<script src="common.js"></script>
+<script>
+if (location.hash === '#looking') {  // shown for a moment while the app searches USB and Wi-Fi
+  $('title').textContent = 'Looking for your PC…'; $('ic').classList.add('spin'); $('ic').textContent = 'refresh';
+  $('steps').hidden = true; $('retry').hidden = true;
+} else { let n = 10; setInterval(() => { n = Math.max(0, n - 1); $('t').textContent = n; if (!n) Dock.retry(); }, 1000); }
+</script>

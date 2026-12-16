@@ -1,13 +1,30 @@
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
-<h1>📷 Camera Assist</h1>
-<div class="grid" style="grid-template-columns:1fr">
-  <button class="tile" onclick="Dock.startMonitor()"><span>🖥️</span>Show the camera here<br><small>this phone is the monitor</small></button>
-  <button class="tile" onclick="Dock.startSender()"><span>📤</span>Send my screen<br><small>this is the phone that records</small></button>
+<style>
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:22px}
+.role .ms{font-size:48px;color:var(--lime)}.role.lime .ms{color:var(--ink)}
+.role b{display:block;font-size:24px;font-weight:700;margin-bottom:6px}
+.role small{font-size:15px;opacity:.75;line-height:1.4}
+.status{display:flex;align-items:center;gap:12px}.status .ms{font-size:26px;color:var(--lime)}
+.status p{flex:1}
+@media (orientation:portrait){.grid{grid-template-columns:1fr}}
+</style>
+<header><button class="c round" onclick="Dock.chooseMode()" aria-label="Change mode"><span class="ms">chevron_left</span></button><h1>Camera Assist</h1></header>
+<div class="grid">
+  <button class="c role lime" onclick="Dock.startMonitor()"><span class="ms">screen_share</span>
+    <div><b>Show the camera here</b><small>Use this phone as the monitor. Then, on your main phone: originDOCK → Camera → Send my screen.</small></div></button>
+  <button class="c role" onclick="Dock.startSender()"><span class="ms">cast</span>
+    <div><b>Send my screen</b><small>This is the phone that records. Its camera app opens, and the monitor shows what it sees.</small></div></button>
 </div>
-<p id="st"></p>
-<button class="small" id="stop" onclick="Dock.stopSender()" style="display:none">■ Stop sending</button>
-<button class="small" onclick="Dock.chooseMode()">⟲ Change mode</button>
+<div class="c status"><span class="ms" id="sti">smartphone</span><p class="meta" id="st"></p>
+  <button class="pill" id="stop" onclick="Dock.stopSender()" hidden><span class="ms">stop_circle</span>Stop sending</button></div>
+<script src="common.js"></script>
 <script>
-setInterval(() => { const s = Dock.senderStatus(); document.getElementById('st').textContent = s === 'idle' ? 'Both phones must be on the same Wi-Fi (or one phone\'s hotspot).' : s;
-  document.getElementById('stop').style.display = s === 'idle' ? 'none' : ''; }, 1000)
+const upd = () => {
+  const s = Dock.senderStatus(), idle = s === 'idle';
+  $('st').textContent = idle ? 'Both phones need the same Wi-Fi, or one phone\'s hotspot. Nothing to type: they find each other.' : s;
+  $('sti').textContent = idle ? 'smartphone' : 'cast';
+  $('stop').hidden = idle;
+};
+upd(); setInterval(upd, 1000);
 </script>

@@ -1,0 +1,34 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<style>
+body{justify-content:center}
+.steps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.step .ms{font-size:40px;color:var(--lime)}.step.lime .ms{color:var(--ink)}
+.step>b{font-size:20px}
+.step p,.step li{font-size:14px;line-height:1.45;opacity:.85}
+.step ol{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.num{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.logo{width:56px;height:56px;border-radius:16px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;position:relative}
+.logo i{width:28px;height:28px;border-radius:50%;border:6px solid var(--lime)}
+.logo u{position:absolute;right:10px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--lime)}
+@media (orientation:portrait){.steps{grid-template-columns:1fr;overflow:auto}}
+</style>
+<header><div class="logo"><i></i><u></u></div><h1>Welcome to originDOCK</h1><button class="pill lime" onclick="Dock.introDone()"><span class="ms">add</span>Get started</button></header>
+<div class="steps">
+  <div class="c step lime"><span class="num">What it does</span><span class="ms">computer</span><b>Your old phone, a new job</b>
+    <p>Choose a mode each time: a <b>PC Dock</b> next to your laptop, a <b>Bike</b> dashboard, a <b>Camera</b> monitor for your main phone, or a <b>Gallery</b> photo frame.</p>
+    <p>Bike, Camera and Gallery work without a PC.</p></div>
+  <div class="c step"><span class="num">PC Dock · one-time setup</span><span class="ms">cast</span><b>Connect over Wi-Fi</b>
+    <ol><li>On your Windows PC, download and open <b>originDOCK Helper</b>.</li>
+      <li>If Windows asks, click <b>Allow</b> (private networks).</li>
+      <li>Keep this phone on the <b>same Wi-Fi</b> as the PC.</li>
+      <li>Open <b>PC Dock</b> here and type the <b>6-digit code</b> shown on the PC. Done: next time it connects by itself.</li></ol>
+    <p>Tick <b>Start with Windows</b> in the helper and you never think about it again.</p></div>
+  <div class="c step"><span class="num">Good to know</span><span class="ms">smartphone</span><b>Permissions, only when needed</b>
+    <ol><li><b>Bike:</b> location, for the speedometer.</li>
+      <li><b>Bike on your main phone:</b> notification access, to show calls, messages and music on the bike screen.</li>
+      <li><b>Camera:</b> screen recording on the phone that films.</li>
+      <li><b>Gallery:</b> pick the folder to show.</li></ol>
+    <p>Prefer a cable? Turn on <b>USB debugging</b> (Settings → About phone → tap Build number 7 times → Developer options) and plug into a PC with adb. No pairing needed.</p></div>
+</div>
+<script src="common.js"></script>

@@ -1,9 +1,23 @@
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
-<h1>Choose mode</h1>
+<style>
+header .hm{font-size:30px;letter-spacing:-1px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{display:flex;flex-direction:column;justify-content:space-between;padding:20px}
+.mode .ms{font-size:44px;color:var(--lime)}
+.mode.lime .ms{color:var(--ink)}
+.mode b{display:block;font-size:24px;font-weight:700;margin-bottom:4px}
+.mode small{font-size:14px;opacity:.7;line-height:1.35}
+@media (orientation:landscape){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+<header><h1>Choose mode</h1><b class="hm"><span id="h"></span><span id="m"></span></b></header>
 <div class="grid">
-  <button class="tile" id="phone" onclick="Dock.setMode('phone')"><span>📱</span>Phone</button>
-  <button class="tile" onclick="Dock.setMode('dock')"><span>💻</span>PC Dock</button>
-  <button class="tile" onclick="Dock.setMode('bike')"><span>🏍️</span>Bike</button>
-  <button class="tile" onclick="Dock.setMode('camera')"><span>📷</span>Camera</button>
+  <button class="c mode lime" onclick="Dock.setMode('dock')"><span class="ms">computer</span><div><b>PC Dock</b><small>Controls, stats, music and notifications for your laptop</small></div></button>
+  <button class="c mode" onclick="Dock.setMode('bike')"><span class="ms">two_wheeler</span><div><b>Bike</b><small>Speed, trip, maps, music and calls from your main phone</small></div></button>
+  <button class="c mode" onclick="Dock.setMode('camera')"><span class="ms">photo_camera</span><div><b>Camera</b><small>Monitor for your main phone's camera</small></div></button>
+  <button class="c mode" onclick="Dock.setMode('gallery')"><span class="ms">photo_library</span><div><b>Gallery</b><small>Always-on photo frame from a folder</small></div></button>
 </div>
-<script>if (!Dock.isHomeScreen()) document.getElementById('phone').remove()</script>
+<script src="common.js"></script>
+<script>
+const tick = () => { const t = new Date().toTimeString(); $('h').textContent = t.slice(0, 2); $('m').textContent = t.slice(2, 5); };
+tick(); setInterval(tick, 5000);
+</script>

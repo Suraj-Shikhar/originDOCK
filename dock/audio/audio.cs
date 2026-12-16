@@ -1,6 +1,7 @@
 // PC audio for the dock: list devices, volume, mute, switch default output/input.
 // Build (no install needed): C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /out:audio.exe audio.cs
 // Usage: audio list | audio vol <0-100> | audio mute | audio micmute | audio default <deviceId>
+//        audio apps | audio appvol <processName> <0-100>   -> per-app volume (the Windows volume mixer)
 //        audio loopback   -> streams what the PC is playing: header line "PCM <rate> <channels>" + newline, then 16-bit PCM
 using System;
 using System.Runtime.InteropServices;
@@ -70,6 +71,30 @@ interface IAudioCaptureClient {
     int GetNextPacketSize(out uint frames);
 }
 
+[Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionManager2 { // IAudioSessionManager's 2 methods first, then ours
+    int GetAudioSessionControl(IntPtr a, int b, out IntPtr c); int GetSimpleAudioVolume(IntPtr a, int b, out IntPtr c);
+    int GetSessionEnumerator(out IAudioSessionEnumerator e);
+}
+[Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionEnumerator {
+    int GetCount(out int n);
+    int GetSession(int i, [MarshalAs(UnmanagedType.IUnknown)] out object session);
+}
+[Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionControl2 { // IAudioSessionControl's 9 methods first
+    int GetState(out int state); int GetDisplayName(out IntPtr n); int SetDisplayName(); int GetIconPath(out IntPtr p); int SetIconPath();
+    int GetGroupingParam(out Guid g); int SetGroupingParam(); int RegisterAudioSessionNotification(IntPtr n); int UnregisterAudioSessionNotification(IntPtr n);
+    int GetSessionIdentifier(out IntPtr id); int GetSessionInstanceIdentifier(out IntPtr id);
+    int GetProcessId(out uint pid);
+    [PreserveSig] int IsSystemSoundsSession();
+}
+[Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface ISimpleAudioVolume {
+    int SetMasterVolume(float level, ref Guid ctx); int GetMasterVolume(out float level);
+    int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, ref Guid ctx); int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
+}
+
 static class Program {
     const int Render = 0, Capture = 1, Active = 1;
     static readonly IMMDeviceEnumerator En = (IMMDeviceEnumerator)new MMDeviceEnumerator();
@@ -103,6 +128,41 @@ static class Program {
         Guid iid = typeof(IAudioEndpointVolume).GUID; object o;
         d.Activate(ref iid, 23 /* CLSCTX_ALL */, IntPtr.Zero, out o);
         return (IAudioEndpointVolume)o;
+    }
+
+    // Every app currently able to make sound on the default output, merged by process name (a browser has many).
+    static int Apps(string only, int level) {
+        IMMDevice d; En.GetDefaultAudioEndpoint(Render, 0, out d);
+        Guid iid = typeof(IAudioSessionManager2).GUID; object o;
+        d.Activate(ref iid, 23, IntPtr.Zero, out o);
+        IAudioSessionEnumerator e; ((IAudioSessionManager2)o).GetSessionEnumerator(out e);
+        int n; e.GetCount(out n);
+        var seen = new System.Collections.Generic.Dictionary<string, string>();
+        Guid ctx = Guid.Empty;
+        for (int i = 0; i < n; i++) {
+            object so; e.GetSession(i, out so);
+            var c = (IAudioSessionControl2)so;
+            int state; c.GetState(out state);
+            if (state == 2) continue; // expired
+            uint pid; c.GetProcessId(out pid);
+            string key, label;
+            if (c.IsSystemSoundsSession() == 0) { key = "system"; label = "System sounds"; }
+            else {
+                try {
+                    var p = System.Diagnostics.Process.GetProcessById((int)pid);
+                    key = p.ProcessName; label = key;
+                    try { var desc = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrEmpty(desc)) label = desc; } catch (Exception) { }
+                } catch (ArgumentException) { continue; } // process already gone
+            }
+            var v = (ISimpleAudioVolume)so;
+            if (only != null) { if (key == only) v.SetMasterVolume(level / 100f, ref ctx); continue; }
+            if (seen.ContainsKey(key)) continue;
+            float lv; v.GetMasterVolume(out lv);
+            seen[key] = "{\"id\":" + Json(key) + ",\"name\":" + Json(label) + ",\"vol\":" + (int)Math.Round(lv * 100) + "}";
+        }
+        if (only != null) return Apps(null, 0);
+        Console.WriteLine("[" + string.Join(",", seen.Values) + "]");
+        return 0;
     }
 
     // Copies what the default output device is playing (WASAPI loopback) to stdout as 16-bit PCM.
@@ -153,6 +213,8 @@ static class Program {
         Console.OutputEncoding = Encoding.UTF8;
         string cmd = a.Length > 0 ? a[0] : "list";
         if (cmd == "loopback") return Loopback();
+        if (cmd == "apps") return Apps(null, 0);
+        if (cmd == "appvol" && a.Length > 2) return Apps(a[1], Math.Max(0, Math.Min(100, int.Parse(a[2]))));
         Guid ctx = Guid.Empty;
         if (cmd == "vol" && a.Length > 1) Volume().SetMasterVolumeLevelScalar(Math.Max(0, Math.Min(100, int.Parse(a[1]))) / 100f, ref ctx);
         else if (cmd == "mute" || cmd == "micmute") { bool m; var v = Volume(cmd == "mute" ? Render : Capture); v.GetMute(out m); v.SetMute(!m, ref ctx); }
@@ -160,7 +222,7 @@ static class Program {
             var p = (IPolicyConfig)new PolicyConfigClient();
             for (int role = 0; role < 3; role++) p.SetDefaultEndpoint(a[1], role); // console, multimedia, communications
         }
-        else if (cmd != "list") { Console.Error.WriteLine("usage: audio list | vol <0-100> | mute | micmute | default <id>"); return 2; }
+        else if (cmd != "list") { Console.Error.WriteLine("usage: audio list | vol <0-100> | mute | micmute | default <id> | apps | appvol <name> <0-100>"); return 2; }
         float level; bool muted, micMuted = false; var vol = Volume(); vol.GetMasterVolumeLevelScalar(out level); vol.GetMute(out muted);
         try { Volume(Capture).GetMute(out micMuted); } catch (COMException) { } // no microphone
         Console.WriteLine("{\"volume\":" + (int)Math.Round(level * 100) + ",\"muted\":" + (muted ? "true" : "false")

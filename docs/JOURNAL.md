@@ -429,3 +429,114 @@ One entry per session. Keep: goal, what we did, decisions + why, open questions.
 - **Next session:** Camera Assist part 2. Install `app/build/a50dock.apk` on the OnePlus Nord CE5 → same Wi-Fi → A50 "Show the camera here" + OnePlus "Send my screen" → measure latency and quality. Then the OBS webcam, then iPhone (AirPlay receiver research / browser fallback).
 - **Parked:** UI polish (placement to be decided by the user), speaker echo tuning, verify the charge cap after a reboot, Bike mode, publish phase (see VISION.md → Distribution plan).
 - **Rule:** if the app crashes once more, remove Phone mode (the dock becomes a normal app).
+
+---
+
+## Session 21 — 2026-12-15 — originDOCK becomes a normal app
+- Installed the renamed app (`dev.origindock`) on the A50. Copied the old `dev.a50dock` settings (app slots, background) over as root, then uninstalled the old package.
+- **User decision:** the app opened fast on every phone except the A50, where it was slow or glitchy. → **Phone mode removed, and the app is no longer a HOME launcher** (v0.11). This applies the earlier "one more crash → drop Phone mode" rule.
+  - Manifest: dropped the HOME/DEFAULT categories and `<queries>`. MainActivity: dropped `openPhoneLauncher` and `isHomeScreen`; Back on the picker now leaves the app. Picker: no Phone tile. `install.sh` no longer sets the home activity.
+  - ✅ The A50's HOME is `com.android.launcher3` again. The launcher icon opens "Choose mode" (PC Dock / Bike / Camera), and Back returns to the launcher. 0 crashes.
+- The quick-settings "Dock mode" tile was removed with the old package and has to be re-added.
+- **Next:** Camera Assist part 2 on the OnePlus (unchanged).
+
+---
+
+## Session 22 — 2026-12-15 — Gallery mode (digital photo frame)
+**User request:** a 4th tile in "Choose mode": an always-on gallery of photos and videos, from phone storage, and ideally Google Drive or social media.
+- v0.12: **🖼️ Gallery** tile → `gallery.html`. **Choose folder** opens Android's folder picker (`ACTION_OPEN_DOCUMENT_TREE`). Access is kept across reboots (`takePersistableUriPermission`). Every photo and video in it, subfolders included, plays shuffled, fullscreen, with a 1.5 s crossfade: photos stay 8 s, videos play muted to the end. Tap to show the buttons. The screen stays on.
+  - Files are served to the WebView through the existing intercept (`127.0.0.1:8765/gallery?u=…`, never reaches the network). The background's Range code became a shared `serve()`.
+- ✅ Tested on the A50 with 3 PNGs + a 4 s MP4 in a subfolder: folder picker → Allow → the slideshow ran, the video played through and the slideshow continued. 0 crashes.
+- **Google Drive / social media:** not built. The A50 has **no Google apps** (vanilla LineageOS), so Drive can't appear in Android's picker there. Instagram/WhatsApp/etc. have no API for this. Options for later: sync a Drive folder to the phone (e.g. via the PC, Google Drive for desktop → `adb push` / Syncthing), or a shared-link fetcher.
+- 📸 `snaps/20261215-211830-picker-four-modes-phone.png`, `snaps/20261215-211910-gallery-slideshow-photo-phone.png`, `snaps/20261215-211935-gallery-slideshow-video-crossfade-phone.png`
+- Test files left on the phone in `Pictures/originDOCK-test` (the gallery currently points there).
+
+---
+
+## Session 23 — 2026-12-15 — Bike mode, stage 1 (dashboard)
+**User wants everything:** speed/trip, navigation (both mirroring the main phone AND offline maps), music, calls + notifications, linked by hotspot, Bluetooth, or the A50's own SIM, "whichever is available". Built in stages:
+1. **(done, v0.13) A50-only dashboard:** big GPS speed (km/h), trip km, moving time, clock; screen stays on; fits portrait and landscape. Trip only counts fixes with accuracy < 25 m and speed > 1 m/s (no drift while parked). Buttons: **📱 Main phone's map** (reuses the Camera Assist monitor), **🗺️ Offline maps** (opens Organic Maps / OsmAnd if installed), Reset trip, Change mode.
+2. (next) Main-phone companion: music, calls, notifications over Wi-Fi/hotspot, Bluetooth fallback.
+3. SIM: no code needed, Android uses mobile data by itself.
+- Hardware check: A50 GPS present, **no SIM**, Bluetooth off, **no maps app** installed.
+- ✅ Tested with fake GPS fixes (shell needs `appops set com.android.shell android:mock_location allow`; removed again afterwards): fixes reach the page, layout OK, Offline maps shows "install Organic Maps or OsmAnd". ⚠️ Fake fixes carry no speed, so **speed + trip need a real outdoor test**.
+- 📸 `snaps/20261215-214230-bike-dashboard-v1-phone.png`
+- **v0.14: Organic Maps + companion link**
+  - Organic Maps 2026.12.02-5 (GitHub release, SHA-256 matched the published one) installed on the A50. Package is `app.organicmaps.web` (not `app.organicmaps`); added to the Offline maps button. ✅ Opens.
+  - **Companion:** `BikeService` (NotificationListenerService) runs on the MAIN phone after "📤 This is my main phone" + Notification access. It finds the A50 via NSD `_originbike._tcp`, sends JSON lines (`media`, `note`, `call`, `callEnded`) and runs `play/pause/next/prev` on the playing app's media session. `BikeLink` on the A50 announces itself, accepts the connection, re-parses every line as JSON before handing it to the page (no code injection), and the page shows text only via `textContent`.
+  - ✅ Tested the A50 side with the PC acting as the main phone (`adb forward` to the receiver port): song + ⏮⏸⏭ strip, WhatsApp banner (HTML shown as plain text), green call banner, a non-JSON line ignored; tapping ⏭ and ⏸ sent `next`/`pause` back. Landscape layout compacted to fit.
+  - ⏳ **Not tested:** the main-phone side (needs the OnePlus), Bluetooth fallback (not built yet), real GPS speed outdoors.
+- 📸 `snaps/20261215-215600-bike-music-notification-phone.png`, `snaps/20261215-215530-bike-incoming-call-phone.png`
+- ❌→✅ **"Waiting for your main phone…" screen felt stuck (user report).** It is the mirror monitor (Bike → Main phone's map, Camera → Show the camera here). The only exit was Back, which is hard to find because the app hides the navigation bar. v0.15: a **✕ Close** button at the bottom centre returns to the page you came from. ✅ Tested on the A50.
+
+---
+
+## Session 24 — 2026-12-15 — PC Dock v5 (user's change list)
+- **Home page 1:** batteries (laptop, phone, BT devices) moved **inside the clock tile, right of the time**; the Wi-Fi name is gone from the clock tile; hours bold / minutes light. Lock, Mute, Phone speaker and Sound (device sheet) are now **4 small tiles** where the batteries were. The old Sound tile became a **4th Windows-app slot**. Brightness/volume sliders thicker (18 px track, 30 px knob).
+- **Clock screen:** seconds shown (smaller), hours/minutes in different weights; bottom small tiles **Clock / Stopwatch / Timer (+1/+5/+10 min) / Focus 25/5 (auto-switches work↔break, buzzes) / Colour** (Theme = follows the accent colour, or any fixed colour; text colour flips for contrast). Tapping the home clock tile opens it.
+- **Notifications:** swipe one left/right to delete it.
+- **Music:** timeline slider with position/length; drag to seek. `nowplaying.ps1` now reports `pos`/`dur` (from Windows' timeline, extrapolated while playing) and seeks with `nowplaying.ps1 <seconds>`; server `POST /api/seek {pos}` (rejects non-numbers). Tapping the home music tile opens the big music screen.
+- **Settings:** phone Wi-Fi/Bluetooth chips removed (and the app's root `setWifi`/`setBluetooth` bridge deleted). New **Accent colour** (8) and **Font** (Space Grotesk, Inter, Outfit, Sora, JetBrains Mono, Doto; all bundled offline, OFL). Vibrate moved to the right column (was cut off).
+- **Page 2:** new **Apps** tile → any number of Windows apps; Add (same app picker), Edit to remove. Shown once automatically for existing setups.
+- ❌→✅ **Settings background "not working":** the picked file was stored fine; `html,body{background}` made the **body paint over the `z-index:-1` background layer**. Fix: only `html` gets the colour; with a background set, tiles become frosted glass so it shows through.
+- Icon font re-subset (Material Symbols, now incl. timer/hourglass/self_improvement/palette/apps), 17 KB.
+- ✅ All tested on the A50 with screenshots. Seek tested with the current position only (no jump). App v0.16 (Wi-Fi/BT bridge removed).
+- ⚠️ Deleted/cleared notifications come back after the dock page reloads (the PC keeps the history), same as the old Clear button.
+- 📸 `snaps/20261215-2227..2230-pc-dock-v5-*.png`
+- User follow-up: **Mic** became a small home tile (highlighted when muted, like Sound), and the **sound-device button (🎧)** moved under the volume slider. **Clock colour option removed** (user reported a bug in it; the clock now always follows the accent colour). ✅ Checked on the A50.
+
+---
+
+## Session 25 — 2026-12-15 — PC Dock v6: full audit, every fix, modern features, clock redesign
+**User:** "do all of it", redesign the clock app, and audit **every tile from the inside**.
+- **Per-tile audit** (page 1 tiles, every page-2 screen, sound sheet, app picker, Wi-Fi), landscape + portrait, on the A50 and in a browser at the A50's size. Findings beyond the first audit: OBS showed a raw script path when closed; sheets didn't close on outside tap; app slots couldn't be emptied; Wi-Fi tile could only toggle.
+- **Bugs fixed:**
+  - Portrait: clock ran off the screen; music buttons off-screen; Settings gap/cut-off (now scrolls).
+  - Sliders/seek bar could freeze (no `change` event when let go at the same value) → also released on pointer-up.
+  - Deleted/cleared notifications came back → PC history now has ids; delete/clear go to the PC.
+  - Focus session was wiped by peeking at another tool → separate timer/focus states, saved across reloads (`localStorage`).
+  - Unread count never went down → counts only new ones, reset when the list is opened.
+  - Stopwatch/timer buttons moved under the finger after Start → fixed positions, unavailable ones greyed.
+  - Clock tools ticked 10×/s on every screen → only while the clock is open; timers checked once a second anywhere.
+  - App Edit deleted with one tap → hold → Remove, with **undo**.
+  - ❌→✅ **Song titles with emoji/Hindi were garbled** (`ðŸš¨`): PowerShell printed in the console code page → scripts now print UTF-8 and the helper decodes UTF-8.
+  - ❌→✅ **Android Back closed the whole app**: targetSdk 36 = predictive back, `onBackPressed()` no longer called → `android:enableOnBackInvokedCallback="false"` (v0.18). Back now steps screen by screen.
+  - Bluetooth batteries missing after a helper restart → retried every 15 s until the first result.
+- **UX:** text ≥12 px, 44 px touch targets, labels on every icon button, frosted glass on every surface when a background is set, airplane mode needs two taps, "PC not responding" + pulsing values when the helper is gone.
+- **Modern features:** album **cover art** (tile, music screen, blurred backdrop, StandBy); **accent "Auto"** from the cover; **StandBy** (charging + idle → dimmed desk clock, window brightness 5%); **zoom/fade transitions** (View Transitions API); **tap haptics** (12 ms tick, toggle); separate **clock font / text font** (Doto only as clock font); **CPU/GPU/RAM mini graphs**; **per-app volume** (`audio.exe apps|appvol`, Windows session API); **weather** (Open-Meteo via the PC, city in Settings); **hold menus** (app slots, Wi-Fi networks, Bluetooth settings, page-2 tiles, Apps); **drag to reorder** page-2 tiles; **Clipboard** PC ↔ phone; coloured app letters in the picker.
+- **Clock redesign:** dark stage + slow accent "aurora" glow (blurred photo if a background is set), segmented tabs, hours bold / minutes light in accent / small seconds, a sweeping progress line (seconds, or time left), date + weather line; Stopwatch with laps; Timer shows "Ends at"; Focus counts rounds and auto-switches work/break.
+- New endpoints: `/api/art`, `/api/weather`, `/api/geocode`, `/api/clipboard`, `/api/wifi`, `/api/mixer`, `POST /api/notifications`, `pc btsettings`. Android bridge: `haptic`, `getClip`/`setClip`, `setScreenDim`; removed the root Wi-Fi/BT bridge earlier.
+- ✅ Tested on the A50: home, clock (all 4 tools), StandBy (enter after 1 idle min, dim 0.05, tap wakes without clicking through), drag-reorder, hold menus, Wi-Fi list, sound sheet + mixer, music + cover + Hindi title, clipboard both ways, OBS closed state, Back. Portrait checked in a browser at 412×892.
+- 📸 `snaps/20261215-2330-pc-dock-v6-*.png`
+
+---
+
+## Session 26 — 2026-12-15 — Same treatment for every other mode (v0.19)
+**User:** "now do the same for all the available docks": audit, fix, redesign and modernise the picker, Bike, Camera Assist, Gallery (and the screens around them).
+- **One design system for all modes:** fonts (6) + a Material Symbols subset are bundled in the app (`app/assets/fonts/`, ~200 KB), `style.css` is the dock's Bento Lime look, and `common.js` applies the **accent and fonts picked in the dock's Settings**, tap feedback, and today's weather (Open-Meteo straight from the phone). "Auto" accent: the dock now saves the last cover colour (`autoColor`) so the other modes use it too (also the native monitor).
+- **Audit → fixes:**
+  - Picker/Camera/Bike used emoji + system font; inconsistent with the dock → redesigned with icons, descriptions, accent.
+  - Waiting-for-PC screen showed a developer command and could count below 0 → plain steps, "Try now", countdown clamped.
+  - `soon.html` was dead → deleted; unknown modes fall back to the picker.
+  - Gallery: folder scan ran on the page's thread (big folders froze it) → `loadGallery()` scans in a background thread and calls `onGallery()`; biased shuffle → Fisher-Yates; a video that never loads stalled the show → skipped after 15 s.
+  - Bike: moving time reset on reload while the trip didn't → trip km saved in prefs, ride stats in `localStorage`; plain-text ⏮⏯⏭ → icons.
+- **Redesigns + new features:**
+  - **Picker:** Bento cards with icon, name and one-line description, clock in the header, landscape = 4 columns.
+  - **Camera Assist:** two role cards with instructions, live status card with Stop. **Monitor (native):** rule-of-thirds **grid**, **Fit/Fill**, live **fps + resolution**, accent-styled controls that hide after 4 s (tap to show).
+  - **Gallery (photo frame):** blurred copy of the photo fills the edges, slow Ken Burns zoom, **clock + date + weather** overlay, **swipe** next/previous, control bar (previous, pause, next, interval 5 s–1 min, shuffle, fit/fill, clock on/off, folder), "3 / 40" counter, settings remembered.
+  - **Bike:** speed **arc gauge**, compass **heading** (GPS bearing), tiles for trip / moving time / clock / **avg** / **max** / **speed warning** (off/60/80/100, turns red + buzz once), music strip with icons, icon buttons; main-phone "sending" view.
+- ✅ Tested on the A50: picker, Camera page, monitor (grid, close), Gallery (loading, swipe, auto-advance, overlay with weather), Bike (dashboard, speed-warning toggle, PC-faked main phone: song, notification, call), Waiting screen (helper stopped) and auto-reconnect when the helper came back.
+- Also: PC Dock mini graphs drew a box when flat → plain line.
+- ⚠️ Not reproduced: once, the Gallery play/pause flipped during my swipe test; after a clean start it never happened again (logged the toggle, no stray calls).
+- 📸 `snaps/20261215-2350-modes-v2-*.png`
+
+---
+
+## Session 27 — 2026-12-16 — v1.0: ready for normal people (Wi-Fi, one-file PC helper, intro, icon, full script)
+**User:** testing done, prepare the first public version: complete the video script + direction + B-roll names, make PC and phone plug-and-play over Wi-Fi, add an intro page, add an app icon. (30-minute task, user away.)
+- **PC helper → `originDOCK Helper.exe`** (`dock/build-helper.cmd`, PyInstaller one-file, 12 MB, icon): no Python needed. Small window: what to do on the phone, the **6-digit pairing code**, this PC's name/IP, connected phone, **Start with Windows** (a launcher in the Startup folder, no admin), **Allow through Windows Firewall** (one UAC click, shown until the rule exists). Second copy → "already running". No console windows flash (all subprocesses `CREATE_NO_WINDOW`).
+- **Wi-Fi + security:** helper listens on the network; **every non-localhost request needs the pairing token** (cookie `od`, `hmac.compare_digest`); `/api/pair?code=` hands it out once per code, 5 wrong tries lock the code; phone speaker port needs `TOKEN <t>` first. Token kept in `%APPDATA%\originDOCK\helper.json`. **Discovery:** phone broadcasts `ORIGINDOCK?` on UDP 8767, helper answers with its name. USB (localhost) stays trusted, no pairing.
+- **Phone v1.0:** connects **USB first, else saved PC, else broadcast**; unpaired PC → **pair screen** (type 6 digits, auto-submits); token in prefs + WebView cookie; background/gallery intercept by path (works for any PC address); speaker connects to the current PC with the token. **Intro page** on first launch (what it does / PC setup / permissions + optional USB debugging), reopenable via "Setup help" on the waiting screen. **App icon** (lime ring + dot on black; `app/res/mipmap-*`, also `media/origindock-icon-512.png` and `dock/origindock.ico`).
+- ✅ Tested: intro, waiting screen, exe serves UI/fonts/API (USB dock works on the exe), pairing (right code → token, code works once, bad token 401, no token 401), UDP discovery answer, speaker token check, firewall button logic.
+- ⚠️ **Not tested end-to-end over Wi-Fi on this PC:** the PC's network is set to **Public** and an old firewall rule **blocks python.exe** there, so the phone couldn't reach it; the fix needs one admin click (the new firewall button). To do: click it (or run the exe and accept Windows' prompt), then PC Dock over Wi-Fi with the cable unplugged.
+- **Video:** `docs/SCRIPT.md` completed: hook updated (app, not boot), Loop 24 (one file, one code), **Finale**, **Director's notes** (format, look, light, camera, sound, pacing, titles, thumbnail) and a **B-roll shot list** with file names (`media/broll/<loop>-<what>.mp4`).

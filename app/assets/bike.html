@@ -1,0 +1,123 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.gauge{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.gauge svg{position:absolute;width:min(92%,78vh);height:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
+.gauge circle{fill:none;stroke-width:9;stroke-linecap:round}
+#arcbg{stroke:#2a2a2a}#arc{stroke:var(--lime);transition:stroke-dashoffset .8s ease-out,stroke .3s}
+#kmh{font-family:var(--dfont),var(--font),sans-serif;font-size:min(26vh,150px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;transition:color .3s}
+.unit{font-size:16px;color:var(--dim);display:flex;align-items:center;gap:6px}.unit .ms{font-size:18px}
+.over #kmh{color:var(--rec)}.over #arc{stroke:var(--rec)}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.stats{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{display:flex;flex-direction:column;justify-content:center;padding:10px 14px}
+.stat b{font-family:var(--dfont),var(--font),sans-serif;font-size:min(5.5vh,30px);font-weight:700;font-variant-numeric:tabular-nums}
+.stat small{color:var(--dim);font-size:13px}.stat.lime small{color:var(--ink);opacity:.7}
+#gpsline{font-size:14px;color:var(--dim);display:flex;align-items:center;gap:6px}#gpsline .ms{font-size:18px}
+#media{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px}
+#song{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#media button{background:none;width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}#media .ms{font-size:28px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .pill{flex:1;justify-content:center;padding:11px 10px}
+#banner{position:fixed;top:12px;left:12px;right:12px;background:#262626;border-radius:20px;padding:16px 20px;font-size:20px;font-weight:600;box-shadow:0 8px 30px #000;display:flex;align-items:center;gap:12px;z-index:5}
+#banner .ms{font-size:30px;color:var(--lime)}
+#banner.call{background:#1e5d2e;font-size:28px}#banner.call .ms{color:#fff}
+#banner small{display:block;color:var(--dim);font-size:15px;font-weight:400}
+.sendview{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.sendview .ms{font-size:64px;color:var(--lime)}
+@media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.gauge{min-height:42vh}.gauge svg{width:min(80vw,40vh)}}
+</style>
+<header><button class="c round" onclick="Dock.chooseMode()" aria-label="Change mode"><span class="ms">chevron_left</span></button><h1>Bike</h1>
+  <span id="gpsline"><span class="ms">gps_not_fixed</span><span>Waiting for GPS…</span></span></header>
+<main id="dash">
+  <div class="c gauge" id="gauge">
+    <svg viewBox="0 0 200 200"><circle id="arcbg" cx="100" cy="100" r="88" stroke-dasharray="415 553" transform="rotate(135 100 100)"/>
+      <circle id="arc" cx="100" cy="100" r="88" stroke-dasharray="415 553" stroke-dashoffset="415" transform="rotate(135 100 100)"/></svg>
+    <div id="kmh">0</div><div class="unit"><span>km/h</span><span class="ms">explore</span><span id="dir">–</span></div>
+  </div>
+  <div class="side">
+    <div class="stats">
+      <div class="c stat"><b id="trip">0.0</b><small>trip km</small></div>
+      <div class="c stat"><b id="mtime">0:00</b><small>moving time</small></div>
+      <div class="c stat"><b class="hm"><span id="ch"></span><span id="cm"></span></b><small>time</small></div>
+      <div class="c stat"><b id="avg">0</b><small>avg km/h</small></div>
+      <div class="c stat"><b id="max">0</b><small>max km/h</small></div>
+      <button class="c stat" id="limitb" onclick="nextLimit()"><b id="limit">Off</b><small>speed warning</small></button>
+    </div>
+    <div class="c" id="media" hidden><div id="song"></div>
+      <button onclick="Dock.bikeCmd('prev')" aria-label="Previous"><span class="ms">skip_previous</span></button>
+      <button id="pp" onclick="Dock.bikeCmd(playing ? 'pause' : 'play')" aria-label="Play or pause"><span class="ms">play_arrow</span></button>
+      <button onclick="Dock.bikeCmd('next')" aria-label="Next"><span class="ms">skip_next</span></button></div>
+    <div class="btns">
+      <button class="pill lime" onclick="Dock.startMonitor()"><span class="ms">screen_share</span>Phone map</button>
+      <button class="pill" onclick="if (!Dock.openMaps()) banner('', 'No offline maps app', 'Install Organic Maps or OsmAnd on this phone', 6, 'map')"><span class="ms">map</span>Offline map</button>
+      <button class="pill" onclick="resetTrip()"><span class="ms">restart_alt</span>Reset</button>
+      <button class="pill" onclick="Dock.setBikeSending(true)"><span class="ms">upload</span>Main phone</button>
+    </div>
+  </div>
+</main>
+<div class="sendview" id="sendview" hidden><span class="ms">upload</span><h1>Sending to the bike screen</h1>
+  <p class="meta" id="sendst"></p><button class="pill" onclick="Dock.setBikeSending(false)"><span class="ms">stop_circle</span>Stop sending</button></div>
+<div id="banner" hidden></div>
+<script src="common.js"></script>
+<script>
+const LIMITS = [0, 60, 80, 100], DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const R = Object.assign({moving: 0, max: 0, limit: 0}, JSON.parse(localStorage.ride || '{}'));  // survives reloads, like the trip km
+const save = () => localStorage.ride = JSON.stringify(R);
+let lastAt = 0, playing = false, bannerTimer, over = false, km = 0;
+const fmtTime = s => { const m = Math.floor(s / 60); return m >= 60 ? Math.floor(m / 60) + ':' + pad(m % 60) + 'h' : m + ':' + pad(Math.floor(s % 60)); };
+function stats() {
+  $('trip').textContent = km.toFixed(1); $('mtime').textContent = fmtTime(R.moving);
+  $('avg').textContent = R.moving > 30 ? Math.round(km / (R.moving / 3600)) : 0; $('max').textContent = Math.round(R.max);
+  $('limit').textContent = R.limit ? R.limit : 'Off'; $('limitb').classList.toggle('lime', !!R.limit);
+}
+const nextLimit = () => { R.limit = LIMITS[(LIMITS.indexOf(R.limit) + 1) % LIMITS.length]; save(); stats(); };
+function resetTrip() { Dock.resetTrip(); km = 0; R.moving = 0; R.max = 0; save(); stats(); }
+
+function onGps(kmh, tripKm, accuracy, bearing) { // called by the app about once a second
+  const now = Date.now();
+  if (kmh > 3 && lastAt) R.moving += (now - lastAt) / 1000;  // moving time ignores red lights
+  lastAt = now; km = tripKm;
+  if (accuracy < 25) R.max = Math.max(R.max, kmh);
+  $('kmh').textContent = Math.round(kmh);
+  $('arc').style.strokeDashoffset = 415 * (1 - Math.min(kmh, 120) / 120);
+  $('dir').textContent = bearing >= 0 && kmh > 3 ? DIRS[Math.round(bearing / 45) % 8] : '–';
+  const good = accuracy < 25;
+  $('gpsline').innerHTML = icon(good ? 'gps_fixed' : 'gps_not_fixed') + `<span>${good ? 'GPS ±' + Math.round(accuracy) + ' m' : 'Weak GPS (±' + Math.round(accuracy) + ' m)'}</span>`;
+  const isOver = R.limit && kmh > R.limit;
+  if (isOver && !over) Dock.vibrate(300);  // buzz once when crossing the limit
+  over = isOver; $('gauge').classList.toggle('over', !!isOver);
+  save(); stats();
+}
+
+function banner(cls, big, small, secs, ic) {
+  const b = $('banner');
+  b.className = cls; b.innerHTML = icon(ic) + '<div><span></span><small></small></div>';
+  b.querySelector('span:not(.ms)').textContent = big; b.querySelector('small').textContent = small || '';
+  b.hidden = false;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.hidden = true, secs * 1000);
+}
+$('banner').onclick = () => $('banner').hidden = true;
+
+function onBike(m) { // messages from the main phone; text only ever goes into textContent
+  if (m.t === 'link') { $('media').hidden = !m.on; $('song').textContent = m.on ? 'Main phone connected' : ''; }
+  else if (m.t === 'media') {
+    playing = !!m.playing;
+    $('song').textContent = m.title ? m.title + (m.artist ? ' · ' + m.artist : '') : 'Main phone connected';
+    $('pp').innerHTML = icon(playing ? 'pause' : 'play_arrow');
+  }
+  else if (m.t === 'call') banner('call', m.title || 'Incoming call', m.app, 60, 'call');
+  else if (m.t === 'callEnded') $('banner').hidden = true;
+  else if (m.t === 'note') banner('', m.title || m.app, (m.text ? m.text + ' · ' : '') + m.app, 8, 'notifications');
+}
+
+// this phone = the main phone: show its link status instead of a dashboard nobody looks at
+if (Dock.bikeSending()) {
+  $('dash').hidden = true; $('gpsline').hidden = true; $('sendview').hidden = false;
+  const upd = () => { const s = Dock.bikeSendStatus(); $('sendst').textContent = s === 'needs access' ? 'Allow "originDOCK bike companion" under Notification access, then come back.' : s; };
+  upd(); setInterval(upd, 2000);
+}
+const tick = () => { const t = new Date().toTimeString(); $('ch').textContent = t.slice(0, 2); $('cm').textContent = t.slice(2, 5); };
+tick(); setInterval(tick, 5000); stats();
+</script>

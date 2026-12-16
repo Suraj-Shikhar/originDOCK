@@ -9,8 +9,8 @@ Tags: `🎙` spoken line · `📝` on-screen text · `[B-ROLL]` shot to film · 
 ---
 
 ## Hook (cold open, ~15 s)
-🎙 "This phone has been sitting in a drawer for four years. By the end of this video, every time it turns on, it'll ask me one question. And depending on my answer, it becomes a completely different device."
-📝 *"Phone? Dock? Bike? …"*
+🎙 "This phone has been sitting in a drawer for four years. By the end of this video, every time I open it, it'll ask me one question. And depending on my answer, it becomes a completely different device."
+📝 *"Dock? Bike? Camera? Gallery?"*
 `[B-ROLL]` Drawer opens → dusty A50 → hard cut to black, with a single line of text on screen: "Choose mode".
 > Big loop, opened here and closed only in the finale: *what's the question, and how does it work?*
 
@@ -180,6 +180,49 @@ Tags: `🎙` spoken line · `📝` on-screen text · `[B-ROLL]` shot to film · 
 
 ---
 
+## Loop 21: The phone that stopped being a phone
+🎙 **A21:** "The app opened instantly on every other phone, but on the A50 it dragged, because it was trying to *be* the phone's home screen. So I cut the Phone mode. originDOCK is just an app now. And the freed tile became something I wanted all along: a digital photo frame. Pick any folder, and the old phone plays your photos and videos forever, fading between them."
+`[B-ROLL]` Old 4-tile picker with 📱 → new picker with 🖼️ Gallery → folder pick → slow crossfade on the slideshow.
+✅ HAVE `snaps/20261215-211830-picker-four-modes-phone.png`, `snaps/20261215-211910-gallery-slideshow-photo-phone.png`, `snaps/20261215-211935-gallery-slideshow-video-crossfade-phone.png`
+📝 *"Less phone. More frame."*
+🎙 **Open →** "But my photos live in Google Drive, not on this phone…"
+
+---
+
+## Loop 22: "Audit every tile"
+🎙 **A22:** "I asked my AI for a full audit, and it went inside every single screen. It found a bug I'd never have caught: the Back gesture was quietly closing the whole app, because Android 16 changed how Back works. Hindi song titles were showing as gibberish. Then it rebuilt the clock: a dark stage with a glow that drifts in my accent colour, laps, a focus timer. And when the phone is charging and I walk away, it turns into a desk clock all by itself."
+`[B-ROLL]` Garbled title → fixed Hindi title; clock glow; stopwatch laps; walk away → StandBy dims; tap wakes.
+✅ HAVE `snaps/20261215-2330-pc-dock-v6-clock-redesign-phone.png`, `…-stopwatch-laps-phone.png`, `…-standby-phone.png`, `…-music-cover-phone.png`, `…-sound-mixer-phone.png`
+📝 *"It went inside every tile."*
+🎙 **Open →** "Now the bike…"
+
+---
+
+## Loop 23: "Now every mode"
+🎙 **A23:** "One look for everything: whatever colour and font I pick in the dock follows me into Bike, Camera and Gallery. If the colour is 'Auto', it comes from the album cover. Gallery became a real photo frame with a blurred fill and a clock; Bike got a speed arc, heading and a speed warning; the camera monitor got a framing grid."
+`[B-ROLL]` Picker → Gallery swipe → Bike gauge → camera grid; accent changing with the album cover.
+✅ HAVE `snaps/20261215-2350-modes-v2-*.png`
+
+---
+
+## Loop 24: "Make it work for normal people"
+🎙 **A24:** "Everything so far needed a cable, a terminal and me. Normal people won't do that. So the PC side became one file: double-click it, and it shows a six-digit code. On the phone, open PC Dock; it finds the laptop on the Wi-Fi by itself, you type the code once, and from then on it just connects. Even the phone's speaker works over Wi-Fi. And nobody else on the network can touch your PC: no code, no access."
+`[B-ROLL]` Double-click `originDOCK Helper.exe` → window with the big lime code → phone: "Looking for your PC…" → pair screen → type code → dock appears. Unplug the cable on camera: it keeps working.
+✅ HAVE `media/origindock-icon-512.png`, `snaps/*-modes-v2-*.png`  ·  📸 TO FILM: `broll/24-*` (see shot list)
+📝 *"One file. One code. Done."*
+🎙 **Open →** finale.
+
+---
+
+## Finale (closes the hook, ~60 s)
+🎙 "Remember the question from the start? Here it is." *(tap the app icon)* "Choose mode."
+`[B-ROLL]` Phone on the desk, cinematic push-in. Tap originDOCK → *Choose mode* → **PC Dock** (stats, music cover, notification buzz) → Change mode → **Gallery** (photo frame with clock) → **Bike** (mounted on the handlebar, speed arc moving) → **Camera** (monitor showing the main phone's camera, grid on).
+🎙 "Same old phone. Four different devices. No new hardware. And you can do it too: the app and the PC helper are free, links below."
+📝 *"originDOCK · link in description"*
+🎙 *(last line, over the drawer shot reversed)* "Before you throw your old phone in a drawer… ask it one question."
+
+---
+
 ## Bonus reel: "My AI presses record by itself"
 🎙 "Every clip in this video was recorded by my AI. Before it does something important, it starts OBS on its own, names the file, and stops when it's done."
 ✅ HAVE `recordings/20261214-170554-obs-test.mp4`, `recordings/20261214-171012-remux-test.mp4`
@@ -188,7 +231,7 @@ Tags: `🎙` spoken line · `📝` on-screen text · `[B-ROLL]` shot to film · 
 ## Saved for later
 - **Honest loop: "Did I even need to wipe it?"** Most dock and bike features would run as apps on Samsung's OS too. What the clean OS + root actually bought: a lighter system (1.46 GB free RAM), a real boot-time mode picker, an exact 80% charge cap, USB-keyboard mode, and full control (we wrote our own driver). Viewers respect honesty, so use it near the end.
 - **Battery danger:** answered in Loop 17 (80% cap).
-- **Finale:** close the hook. The phone boots → "Choose mode" → tap Dock / Bike / Phone.
+- **Finale:** close the hook. Open originDOCK → "Choose mode" → tap Dock / Bike / Camera / Gallery.
 
 ---
 
@@ -215,4 +258,68 @@ Tags: `🎙` spoken line · `📝` on-screen text · `[B-ROLL]` shot to film · 
 | 18 | Q18 (UX rebuild, before/after) | "I rebuilt Windows' quick settings, badly" |
 | 19 | Q19 (Windows panel, sound switch, mouse battery) | "It looked like 2015" |
 | 20 | Q20 (6 designs → Bento Lime; audience poll) | "My laptop speakers still sound terrible" |
+| 21 | Q21 (Phone mode cut → Gallery photo frame) | "My photos live in Google Drive" |
+| 22 | Q22 (full audit: Back bug, Hindi titles, clock redesign, StandBy) | "Now the bike" |
+| 23 | Q23 (every mode redesigned) | "Make it work for normal people" |
+| 24 | Q24 (one file, one code, Wi-Fi) | Finale |
 | Bonus | AI records itself | (standalone; link the full video) |
+
+
+---
+
+# Director's notes (how to shoot and cut this)
+
+## Format
+- **Long video:** 14–18 min, 16:9, 4K/30 (or 1080p/30). Hook → Loops 1–24 → Finale. Cut loops 2, 8, 9 if it runs long; they work as standalone reels.
+- **Reels/Shorts:** 9:16, 30–60 s each. Reel N = answer N + question N+1 (see Reel map). First 2 s = the most visual frame, not a talking head.
+- **Narration:** voice-over for most of it; face-cam only for the hook, Loop 7 (the AI said no), Loop 21 and the finale. Calm, conversational, "watch what happens" energy, not hype.
+
+## Look
+- **Colour:** dark desk, one lime accent (matches the app: `#c6f432`). Grade slightly cool, crush blacks a little, keep the phone screen readable (expose for the screen).
+- **Light:** one soft key from the side (window or softbox 45°), screen brightness ~60% so it doesn't blow out, no overhead light reflections on the glass (angle the phone 10–15°).
+- **Camera:** main phone on a small tripod or overhead arm. Lenses: 1x for desk, 2x for screen close-ups. Slow push-ins (2–3 s) on every "it works" moment; hard cuts on failures.
+- **Screen footage:** use the raw `snaps/*.png` (phone screenshots) and OBS recordings for anything on the PC. Zoom/pan them in the edit (Ken Burns 3–5%), never full-screen static for more than 2 s.
+
+## Sound
+- Music bed: lo-fi/electronic, 85–100 BPM, ducked −18 dB under voice; drop it to silence for failures (Loops 5, 7, 12, 13) and bring it back on the fix.
+- SFX: real phone sounds (vibration buzz, USB connect chime, Windows notification). Record the double-buzz for Loop 19 close to the phone.
+- Voice: record in a closet/blanket corner, −16 LUFS for YouTube, −14 for reels.
+
+## Pacing rules
+- Every loop ends on its question **on screen** (`📝`) for 1.5 s, then cut.
+- Failures get 2–3 s of silence + the error on screen before the explanation.
+- Any terminal text: show it, highlight one line, move on (viewers don't read logs).
+
+## Titles + thumbnail
+- **Title options:** "I gave my old phone 4 new jobs" · "My 7-year-old phone is now a PC dock, bike computer and camera monitor" · "Don't throw your old phone away (do this instead)".
+- **Thumbnail:** the A50 on the desk showing the lime *Choose mode* screen, big text "4 JOBS", the drawer in the background, slightly out of focus. Lime + black only.
+- **Description:** links to the GitHub repo, the APK, `originDOCK Helper.exe`, chapters per loop.
+
+---
+
+# B-roll shot list
+
+**Already captured** (`media/`): `recordings/*.mp4` (setup, Odin, TWRP, first boot, dock sessions), `snaps/*.png` (every screen, 58+), `origindock-icon-512.png`.
+**Naming for new shots:** `media/broll/<loop>-<what>.mp4` so the edit timeline sorts by loop.
+
+| File to film | Loop | What to shoot | How |
+|---|---|---|---|
+| `broll/00-drawer-open.mp4` | Hook | Drawer slides open, dusty A50 inside, hand picks it up | Side light, slow, 4 s; reverse it for the finale |
+| `broll/00-choose-mode-black.mp4` | Hook | Black screen, phone lights up with *Choose mode* | Dark room, only the screen lit |
+| `broll/01-hdmi-no-signal.mp4` | 1 | USB-C→HDMI into the A50, monitor says "No signal" | Monitor in focus, phone soft |
+| `broll/11-oem-unlock-warning.mp4` | 11 | Re-enact the warning screen on the phone | Screen close-up, 2x |
+| `broll/13-cable-dead.mp4` | 13 | Plug/unplug the cable, PC shows nothing | Hand + laptop in one frame |
+| `broll/14-first-boot.mp4` | 14 | LineageOS boot animation | Dark, screen close-up |
+| `broll/15-vibration-macro.mp4` | 15 | Phone buzzing on a wooden desk, macro | Phone face down, 2x, sound on |
+| `broll/17-charge-80.mp4` | 17 | Battery stuck at 80% while plugged in | Screen close-up |
+| `broll/19-double-buzz.mp4` | 19 | Claude finishes on the laptop → phone buzzes + lime toast | Laptop + phone in one frame |
+| `broll/20-concepts-pan.mp4` | 20 | Slow pan over `docs/design/all-concepts.png` | Screen recording, then zoom |
+| `broll/21-gallery-frame.mp4` | 21 | Gallery mode on a stand: photos crossfading, clock overlay | Phone on a small easel, warm light |
+| `broll/22-clock-glow.mp4` | 22 | Clock app glow drifting; StandBy dimming when you walk away | Locked-off tripod, 30 s, speed it up |
+| `broll/22-cover-accent.mp4` | 22 | Change song on the laptop → dock colour changes to the cover | Phone close-up |
+| `broll/23-bike-mount.mp4` | 23 | A50 on the handlebar mount, speed arc moving | GoPro-style from behind the rider, daylight |
+| `broll/23-camera-grid.mp4` | 23 | Main phone filming, A50 monitor with grid on | Both phones in frame |
+| `broll/24-helper-doubleclick.mp4` | 24 | Double-click `originDOCK Helper.exe`, window with the code | Screen recording (OBS) |
+| `broll/24-pair-code.mp4` | 24 | Type the 6 digits on the phone, dock appears | Over-the-shoulder |
+| `broll/24-unplug.mp4` | 24 | Pull the USB cable; dock keeps working over Wi-Fi | Hands in frame, 2x |
+| `broll/99-finale-montage.mp4` | Finale | Choose mode → all four modes, one per beat | Cut to the music, 1.5 s per mode |

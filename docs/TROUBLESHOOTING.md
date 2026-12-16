@@ -48,6 +48,7 @@ Format: **Symptom → Cause → Fix**.
 | Phone boot hangs after installing a vendor HAL | A declared VINTF service that never starts makes system_server wait | TWRP → Advanced → File Manager → delete the HAL's `.xml` from `/vendor/etc/vintf/manifest/` |
 | Windows `clang++` ignores `-L/e/...` and links the wrong library | Windows tools don't understand Git Bash paths | Use `-LE:/...` |
 | `pkill -f <path>` inside `su -c "…"` kills the whole command | `-f` matches its own command line | Use `killall <name>` |
+| `adb shell mkdir /sdcard/...` says `C:: Read-only file system` and `adb push` hangs (Git Bash) | Same path rewriting, now on phone paths | Same fix: `export MSYS_NO_PATHCONV=1` |
 | `adb pull /system/...` fails in Git Bash with a `C:/Program Files/Git/...` path | Git Bash rewrites Unix-style paths | `export MSYS_NO_PATHCONV=1` before the command, or use PowerShell |
 
 ## Building the dock
@@ -71,6 +72,23 @@ Format: **Symptom → Cause → Fix**.
 | A 64 GB drive shows only **32 GB** | A leftover partition from a Windows installer stick | Repartition as **administrator** (Disk Management, or `Clear-Disk`/`New-Partition`) |
 | Windows won't format FAT32 above 32 GB | Windows limitation | Use **exFAT**. The phone and TWRP read it |
 | "Eject" doesn't work | Windows is still holding the drive | Taskbar → *Safely Remove Hardware* |
+
+| App slow / glitchy on the A50 only (fine on other phones) | It ran as the **HOME launcher** with a *Phone* mode that handed off to the real launcher | v0.11: removed Phone mode and the HOME role; it's a normal app on every phone. Removing the HOME filter makes the LineageOS launcher the default again |
+| Settings lost after the rename to originDOCK | New package `dev.origindock` = new data dir | As root: copy `shared_prefs/dock.xml` from the old package, `chown` to the new app's uid, `chcon` to the app dir's context (incl. `c…` categories, `restorecon` alone gives plain `s0`) |
+
+| `cmd location providers add-test-provider` → `SecurityException … not allowed to perform MOCK_LOCATION` | The shell isn't the mock-location app | `adb shell appops set com.android.shell android:mock_location allow`; afterwards `remove-test-provider gps` + set it back to `deny`, or the real GPS stays overridden |
+
+| Stuck on "Waiting for your main phone…" | Mirror monitor had no visible exit; the nav bar is hidden (immersive mode) | v0.15: ✕ Close button (Back also works) |
+
+| Dock background picked but never visible | `body` had its own background, which paints above a `z-index:-1` fixed layer | Give only `html` the colour; frosted tiles when a background is set (v5) |
+
+| Song titles show `ðŸš¨` / broken Hindi | PowerShell writes in the console code page, Python decoded it as cp1252 | `[Console]::OutputEncoding = [Text.Encoding]::UTF8` in the scripts + `encoding="utf-8"` in `subprocess.run` |
+| Back gesture closes the whole app (Android 16) | targetSdk 36 turns on predictive back; `onBackPressed()` is never called | `android:enableOnBackInvokedCallback="false"` on `<application>` (or move to `OnBackPressedCallback`) |
+| PowerShell: `Cannot convert … System.__ComObject … IInputStream` when reading a WinRT stream (cover art) | PowerShell 5.1 can't cast WinRT interfaces | Call `WindowsRuntimeStreamExtensions.AsStreamForRead` through reflection (`GetMethod(...).Invoke`); the runtime does the cast |
+| `csc.exe` from Git Bash: "Source file 'C:/Program Files/Git/nologo' not found" | Git Bash rewrites `/nologo` as a path | Run csc from PowerShell |
+
+| Phone can't find/reach the PC over Wi-Fi, but `curl` on the PC itself works | Windows Firewall: network set to **Public** and/or a Block rule for the program (e.g. python.exe) | Helper window → **Allow through Windows Firewall** (one UAC click), or set the Wi-Fi to Private. Test from the phone: `adb shell toybox nc -w 2 <pc-ip> 8765` |
+| PyInstaller: "Icon input file … not found" | Paths in the spec are relative to `--specpath` | Use absolute paths (`%~dp0origindock.ico`) |
 
 ## Tips that saved time
 - **Check every download's checksum** against the official one. The ready-made A50 ROM zips had no checksums, which is why we built from original parts.

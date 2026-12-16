@@ -7,7 +7,8 @@ BT=${BT:-E:/DOCK/downloads/sdk/android-37.0}
 AJ=${AJ:-E:/DOCK/downloads/sdk/android-36/android.jar}
 export PATH="$JDK/bin:$PATH" JAVA_HOME="$JDK"
 rm -rf build && mkdir -p build/classes
-"$BT/aapt2.exe" link -I "$AJ" --manifest AndroidManifest.xml -A assets -o build/unsigned.apk
+"$BT/aapt2.exe" compile --dir res -o build/res.zip
+"$BT/aapt2.exe" link -I "$AJ" --manifest AndroidManifest.xml -A assets -R build/res.zip -o build/unsigned.apk
 javac -nowarn --release 17 -cp "$AJ" -d build/classes src/dev/origindock/*.java
 "$BT/d8.bat" --lib "$AJ" --min-api 30 --output build $(find build/classes -name '*.class')
 python -I -c "import zipfile;z=zipfile.ZipFile('build/unsigned.apk','a');z.write('build/classes.dex','classes.dex');z.close()"

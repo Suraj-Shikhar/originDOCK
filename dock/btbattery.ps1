@@ -1,4 +1,5 @@
 # Battery of connected Bluetooth devices (mouse, earbuds...), as Windows reports it. One JSON line.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # song titles and device names can be emoji or Hindi
 $ids = (Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match '^BTH' }).InstanceId
 if (-not $ids) { '[]'; exit }
 $battery = '{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2'; $connected = '{83DA6326-97A6-4088-9453-A1923F573B29} 15'

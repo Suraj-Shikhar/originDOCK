@@ -1,6 +1,7 @@
 # PC utilities for the dock (no admin needed).
 # Usage: pc.ps1 state | bright <up|down|0-100> | radio <WiFi|Bluetooth|All> <On|Off>
 param([Parameter(Mandatory)][ValidateSet('state','bright','radio')][string]$Cmd, [string]$A, [string]$B)
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # song titles and device names can be emoji or Hindi
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]

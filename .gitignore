@@ -7,3 +7,5 @@ files/vibrator-a50/device-libs/
 app/build/
 app/debug.keystore
 dock/audio/audio.exe
+dist/
+build/

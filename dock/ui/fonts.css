@@ -1,4 +1,9 @@
-/* Served from the PC so the dock looks right without internet. Space Grotesk (OFL) + Material Symbols Rounded subset (Apache 2.0). */
+/* Served from the PC so the dock looks right without internet. Text fonts (all OFL, latin only) + Material Symbols Rounded subset (Apache 2.0). */
 @font-face{font-family:'Space Grotesk';font-weight:300 700;font-display:block;src:url(fonts/space-grotesk-latin.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:300 800;font-display:block;src:url(fonts/inter-latin.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:300 800;font-display:block;src:url(fonts/outfit-latin.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:300 800;font-display:block;src:url(fonts/sora-latin.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:300 800;font-display:block;src:url(fonts/jetbrains-mono-latin.woff2) format('woff2')}
+@font-face{font-family:'Doto';font-weight:300 900;font-display:block;src:url(fonts/doto-latin.woff2) format('woff2')}
 @font-face{font-family:'Material Symbols Rounded';font-weight:300 500;font-display:block;src:url(fonts/material-symbols-dock.woff2) format('woff2')}
 .ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400;-webkit-font-smoothing:antialiased}

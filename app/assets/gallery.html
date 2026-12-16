@@ -1,0 +1,134 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<style>
+body{padding:0;background:#000}
+.slide{position:fixed;inset:0;opacity:0;transition:opacity 1.5s;overflow:hidden}
+.slide.on{opacity:1}
+.slide .fill{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(30px) brightness(.45)}
+.slide .main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cover .slide .main{object-fit:cover}
+.slide.on img.main{animation:kb var(--secs,8s) ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.slide.on img.main{animation:none}}
+#clk{position:fixed;left:28px;bottom:24px;text-shadow:0 2px 16px rgba(0,0,0,.7);transition:opacity .4s}
+#clk .hm{font-size:min(16vh,96px);letter-spacing:-2px;line-height:.9}
+#clk .hm span+span{color:var(--lime)}
+#clk p{font-size:18px;font-weight:500;opacity:.85;display:flex;align-items:center;gap:8px;margin-top:6px}
+#clk .ms{font-size:22px}
+.noclock #clk{opacity:0}
+#top{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px}
+#count{margin-left:auto;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:14px;font-size:14px}
+#bar{position:fixed;right:22px;bottom:22px;display:flex;gap:8px;padding:8px;border-radius:24px;background:rgba(20,20,20,.7);backdrop-filter:blur(16px)}
+#bar button{background:none;height:48px;min-width:48px;padding:0 12px;white-space:nowrap;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
+#bar .ms{font-size:26px}
+#bar .on{background:var(--lime);color:var(--ink)}
+#bar .main{background:var(--lime);color:var(--ink);min-width:64px}
+.ui{transition:opacity .4s}.hide .ui{opacity:0;pointer-events:none}
+#empty{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#empty .ms.big{font-size:64px;color:var(--lime)}
+.spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (orientation:portrait){#bar{right:16px;left:16px;bottom:150px;flex-wrap:wrap;justify-content:center}}
+</style>
+<div id="stage"></div>
+<div id="clk"><b class="hm"><span id="h"></span><span id="m"></span></b><p id="date"></p></div>
+<div id="empty"><span class="ms big spin">refresh</span><h1 id="et">Loading your photos…</h1><p class="meta" id="em"></p>
+  <div id="ebtn" hidden><button class="pill lime" onclick="Dock.pickGalleryFolder()"><span class="ms">folder_open</span>Choose folder</button></div></div>
+<div id="top" class="ui"><button class="c round" onclick="Dock.chooseMode()" aria-label="Change mode"><span class="ms">chevron_left</span></button><span id="count" hidden></span></div>
+<div id="bar" class="ui" hidden>
+  <button onclick="go(-1)" aria-label="Previous"><span class="ms">skip_previous</span></button>
+  <button class="main" id="pp" onclick="togglePause()" aria-label="Pause"><span class="ms">pause</span></button>
+  <button onclick="go(1)" aria-label="Next"><span class="ms">skip_next</span></button>
+  <button id="secs" onclick="nextSecs()" aria-label="Seconds per photo"><span class="ms">timer</span><span></span></button>
+  <button id="shuf" onclick="setP({shuffle: !P.shuffle}); build()" aria-label="Shuffle"><span class="ms">shuffle</span></button>
+  <button id="fit" onclick="setP({cover: !P.cover})" aria-label="Fill the screen"><span class="ms">fit_screen</span></button>
+  <button id="clkb" onclick="setP({clock: !P.clock})" aria-label="Clock"><span class="ms">schedule</span></button>
+  <button onclick="Dock.pickGalleryFolder()" aria-label="Choose folder"><span class="ms">folder_open</span></button>
+</div>
+<script src="common.js"></script>
+<script>
+const SRC = 'http://127.0.0.1:8765/gallery?u=', SECS = [5, 8, 15, 30, 60];
+const P = Object.assign({secs: 8, shuffle: true, cover: false, clock: true}, JSON.parse(localStorage.gal || '{}'));
+let items = [], order = [], pos = -1, cur = null, timer = null, paused = false, hideTimer;
+
+function setP(patch) {
+  Object.assign(P, patch); localStorage.gal = JSON.stringify(P);
+  document.body.classList.toggle('cover', P.cover); document.body.classList.toggle('noclock', !P.clock);
+  document.body.style.setProperty('--secs', P.secs + 's');
+  $('secs').lastChild.textContent = P.secs < 60 ? P.secs + ' s' : '1 min';
+  $('shuf').classList.toggle('on', P.shuffle); $('fit').classList.toggle('on', P.cover); $('clkb').classList.toggle('on', P.clock);
+}
+const nextSecs = () => { setP({secs: SECS[(SECS.indexOf(P.secs) + 1) % SECS.length]}); if (!paused) schedule(); };
+function build() { // fair shuffle (Fisher-Yates), or folder order
+  order = items.map((_, i) => i);
+  if (P.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  pos = -1;
+}
+function schedule() { clearTimeout(timer); if (cur && !cur.video) timer = setTimeout(() => go(1), P.secs * 1000); }
+function go(step) {
+  pos += step;
+  if (pos >= order.length) { build(); pos = 0; }
+  if (pos < 0) pos = order.length - 1;
+  show(items[order[pos]]);
+  $('count').textContent = `${pos + 1} / ${items.length}`;
+}
+function show(it) {
+  clearTimeout(timer);
+  const slide = document.createElement('div'), el = document.createElement(it.video ? 'video' : 'img'), src = SRC + encodeURIComponent(it.u);
+  slide.className = 'slide';
+  if (!it.video) slide.append(Object.assign(new Image(), {src, className: 'fill', alt: ''}));  // blurred copy fills the edges
+  el.className = 'main'; slide.append(el);
+  let ready = false;
+  const shown = () => {
+    if (ready) return; ready = true;
+    slide.classList.add('on');
+    if (cur) { const old = cur.slide; old.classList.remove('on'); setTimeout(() => old.remove(), 1600); }
+    cur = {slide, video: it.video ? el : null};
+    if (it.video) { if (!paused) el.play(); } else if (!paused) schedule();
+  };
+  if (it.video) { el.muted = true; el.playsInline = true; el.oncanplay = shown; el.onended = () => !paused && go(1); }
+  else el.onload = shown;
+  el.onerror = () => { slide.remove(); setTimeout(() => go(1), 500); };       // unreadable file: skip
+  setTimeout(() => { if (!ready) { slide.remove(); go(1); } }, 15000);        // a video that never loads: skip
+  el.src = src;
+  $('stage').append(slide);
+}
+function togglePause() {
+  paused = !paused;
+  $('pp').innerHTML = icon(paused ? 'play_arrow' : 'pause');
+  if (cur && cur.video) paused ? cur.video.pause() : cur.video.play();
+  else if (paused) clearTimeout(timer); else schedule();
+}
+function poke() { // tap shows the controls for a few seconds
+  document.body.classList.remove('hide');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => document.body.classList.add('hide'), 4000);
+}
+let x0 = null;  // swipe left/right = next/previous, tap = controls
+document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 60 && items.length) go(dx < 0 ? 1 : -1); else poke();
+});
+
+window.onGallery = list => { // filled in by the app in the background, so big folders don't freeze the screen
+  items = list || [];
+  if (!list) { $('et').textContent = 'Gallery'; $('em').textContent = 'Pick a folder of photos and videos (subfolders too). It plays them as an always-on photo frame.'; }
+  else if (!items.length) { $('et').textContent = 'No photos here'; $('em').textContent = 'That folder has no photos or videos. Choose another one.'; }
+  document.querySelector('#empty .big').classList.remove('spin');
+  document.querySelector('#empty .big').textContent = 'photo_library';
+  $('ebtn').hidden = false;
+  if (!items.length) return;
+  $('empty').remove(); $('bar').hidden = false; $('count').hidden = false;
+  build(); go(1); poke();
+};
+let wx = null;
+const tick = () => {
+  const d = new Date(), t = d.toTimeString();
+  $('h').textContent = t.slice(0, 2); $('m').textContent = t.slice(2, 5);
+  $('date').innerHTML = '';
+  $('date').append(d.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}));
+  if (wx) $('date').insertAdjacentHTML('beforeend', ` · ${icon(wx.icon)}${wx.temp}°`);
+};
+setP({}); tick(); setInterval(tick, 10000);
+weatherNow().then(w => { wx = w; tick(); }); setInterval(() => weatherNow().then(w => { wx = w; tick(); }), 15 * 60000);
+Dock.loadGallery();
+</script>

@@ -1,0 +1,26 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<style>
+body{align-items:center;justify-content:center;text-align:center;gap:14px}
+.big{font-size:56px;color:var(--lime)}
+#code{width:min(360px,80vw);font:700 40px var(--dfont),monospace;letter-spacing:.3em;text-align:center;background:var(--c2);color:var(--fg);border:2px solid transparent;border-radius:18px;padding:12px;outline:0;user-select:text}
+#code:focus{border-color:var(--lime)}
+#err{color:var(--rec);min-height:20px}
+.row{display:flex;gap:10px}
+</style>
+<span class="ms big">cast</span>
+<h1>Pair with <span id="pc">your PC</span></h1>
+<p class="meta">Type the 6-digit code shown in the originDOCK Helper window on the PC. You only do this once.</p>
+<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="Pairing code">
+<p id="err"></p>
+<div class="row"><button class="pill lime" id="go" onclick="send()"><span class="ms">add</span>Pair</button>
+  <button class="pill" onclick="Dock.chooseMode()"><span class="ms">swap_horiz</span>Change mode</button></div>
+<script src="common.js"></script>
+<script>
+const [host, name] = decodeURIComponent(location.hash.slice(1)).split('|');
+$('pc').textContent = name || host;
+const send = () => { const c = $('code').value.replace(/\D/g, ''); if (c.length !== 6) { $('err').textContent = 'The code has 6 digits.'; return; }
+  $('err').textContent = ''; $('go').disabled = true; Dock.pair(host, c); };
+window.onPairError = msg => { $('err').textContent = msg; $('go').disabled = false; $('code').select(); };
+$('code').oninput = () => { if ($('code').value.replace(/\D/g, '').length === 6) send(); };
+$('code').focus();
+</script>
